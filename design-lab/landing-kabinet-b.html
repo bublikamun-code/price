@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мокап B — «Вход в кабинет»</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="../apps/web/assets/css/landing.css">
+<link rel="stylesheet" href="../apps/web/assets/css/landing-cabinet.css">
+<style>
+  body { margin: 0; background: #f5f2eb; font-family: 'Manrope', sans-serif; }
+  .mock-header { background: #1b2a24; color: #f8f5ed; }
+  .mock-header__in { width: min(1280px, calc(100% - 64px)); margin-inline: auto; min-height: 64px; display: flex; align-items: center; gap: 18px; }
+  .mock-logo { font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+  .mock-logo span { color: #c65c3b; }
+  .mock-header nav { display: flex; gap: 14px; }
+  .mock-header nav a { color: rgb(248 245 237 / 70%); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .mock-spacer { flex: 1; }
+  .mock-icon { color: rgb(248 245 237 / 70%); font-size: 16px; }
+  .mock-login { padding: 9px 16px; background: #c65c3b; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; }
+  .mock-note { width: min(1280px, calc(100% - 64px)); margin: 26px auto 0; padding: 10px 14px; border: 1px dashed #c8d0c7; color: #65736b; font: 400 11px/1.4 'IBM Plex Mono', monospace; }
+</style>
+</head>
+<body>
+<header class="mock-header">
+  <div class="mock-header__in">
+    <span class="mock-logo">PRICE<span>/</span>WEB</span>
+    <nav><a href="#">Каталог</a><a href="#">Новости</a></nav>
+    <i class="mock-spacer"></i>
+    <span class="mock-icon">⌕</span><span class="mock-icon">◐</span>
+    <a class="mock-login" href="#">Войти</a>
+  </div>
+</header>
+<p class="mock-note">Мокап B — «Вход». Ключевая идея: первый экран — это форма входа в кабинет, рядом перечень брендов, ниже четыре крупных блока «что откроется после входа».</p>
+
+<div class="landing-trade">
+  <section class="hero section-wrap">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="eyebrow-line"></span> Личный кабинет компании</div>
+      <h1>Прайс, заявки<br><em>и статусы — онлайн.</em></h1>
+      <p class="hero-lead">
+        Кабинет закупщика: номенклатура открыта, цены — ваши, по договору. Заявка уходит менеджеру прямо из корзины.
+      </p>
+      <div class="hero-actions">
+        <a class="button button--primary" href="#">Войти в кабинет <span>→</span></a>
+        <a class="text-link" href="#company">Как начать <span>↓</span></a>
+      </div>
+      <div class="hero-note"><span class="pulse"></span> Доступ выдаёт менеджер после согласования договора.</div>
+    </div>
+
+    <div>
+      <div class="login-card">
+        <div class="login-card__top"><span>Вход для клиентов</span><span>SSL</span></div>
+        <h3>Войдите в кабинет</h3>
+        <p>Логин и пароль выдаёт менеджер после согласования условий. Если доступа ещё нет — оставьте заявку.</p>
+        <label class="login-field"><span>E-mail</span><input type="text" placeholder="company@example.by"></label>
+        <label class="login-field"><span>Пароль</span><input type="password" placeholder="••••••••"></label>
+        <a class="button button--primary" href="#">Войти <span>→</span></a>
+        <p class="login-note">Нет доступа? <a href="#">Запросить доступ</a> — менеджер ответит в рабочее время.</p>
+        <div class="login-brands">
+          <span>KEAZ</span><span>RostockElectro</span><span>УралОмегаПласт</span><span>EKF</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="signal-bar" aria-label="Возможности кабинета">
+    <div class="signal-item"><span class="signal-icon">01</span><b>Каталог открыт</b><small>Номенклатура видна до входа</small></div>
+    <div class="signal-item"><span class="signal-icon">02</span><b>Цены по договору</b><small>Персональная скидка</small></div>
+    <div class="signal-item"><span class="signal-icon">03</span><b>Заявка онлайн</b><small>Из корзины, в один клик</small></div>
+    <div class="signal-item"><span class="signal-icon">04</span><b>Статусы в кабинете</b><small>Без звонков менеджеру</small></div>
+  </section>
+
+  <section class="inside-section section-wrap" aria-labelledby="inside-heading">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> После входа</div>
+        <h2 id="inside-heading">Что откроется<br><em>в кабинете.</em></h2>
+      </div>
+      <div class="section-aside">
+        <p>Каждый экран кабинета — рабочий инструмент закупщика, а не витрина с кнопкой «Купить».</p>
+      </div>
+    </div>
+
+    <div class="inside-grid inside-grid--two">
+      <article class="inside-tile">
+        <span>01</span><h3>Прайс по вашему договору</h3>
+        <p>Каждая позиция сразу с вашей ценой и скидкой. Сравнение с прайсом, лестница скидок за объём, история цены.</p>
+        <small>Прайс · скидки · история</small>
+      </article>
+      <article class="inside-tile">
+        <span>02</span><h3>Корзина и заявка</h3>
+        <p>Собрали номенклатуру, отправили заявку с комментарием. Менеджер видит позиции и статус — вы тоже.</p>
+        <small>Корзина → заявка → статус</small>
+      </article>
+      <article class="inside-tile">
+        <span>03</span><h3>Заказы и документы</h3>
+        <p>История закупок, спецификации и закрывающие документы — в кабинете компании, а не в почтовом ящике.</p>
+        <small>Заказы · спецификации · счета</small>
+      </article>
+      <article class="inside-tile">
+        <span>04</span><h3>Уведомления и избранное</h3>
+        <p>Скидки, поступление и смена статуса — в Telegram и в кабинете. Избранное возвращает номенклатуру к следующей закупке.</p>
+        <small>Telegram · избранное · профиль</small>
+      </article>
+    </div>
+  </section>
+
+  <section class="portfolio-section section-wrap" aria-labelledby="portfolio-heading">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-line"></span> Портфель импорта</div>
+        <h2 id="portfolio-heading">Четыре бренда,<br><em>одна витрина.</em></h2>
+      </div>
+      <div class="section-aside">
+        <p>Каталог пополняется по мере импорта прайс-листов. Номенклатура открыта, цены — после входа.</p>
+      </div>
+    </div>
+
+    <div class="portfolio-grid">
+      <article class="portfolio-card">
+        <div class="portfolio-card__mark">KEAZ</div>
+        <h3>KEAZ</h3>
+        <p>Аппаратура защиты, корпуса и автоматика</p>
+        <div class="portfolio-card__meta"><span>1 серия · 29 поз.</span><span class="portfolio-card__chip">В каталоге</span></div>
+      </article>
+      <article class="portfolio-card">
+        <div class="portfolio-card__mark">Rostock<br>Electro</div>
+        <h3>RostockElectro</h3>
+        <p>Электромонтажные изделия и кабельная продукция</p>
+        <div class="portfolio-card__meta"><span>Импорт</span><span class="portfolio-card__chip portfolio-card__chip--muted">В портфеле</span></div>
+      </article>
+      <article class="portfolio-card">
+        <div class="portfolio-card__mark">УралОмега<br>Пласт</div>
+        <h3>УралОмегаПласт</h3>
+        <p>Полимерные трубы и профили · uplast.ru</p>
+        <div class="portfolio-card__meta"><span>Импорт</span><span class="portfolio-card__chip portfolio-card__chip--muted">В портфеле</span></div>
+      </article>
+      <article class="portfolio-card">
+        <div class="portfolio-card__mark">EKF</div>
+        <h3>EKF</h3>
+        <p>Электротехника, автоматика и защита</p>
+        <div class="portfolio-card__meta"><span>Импорт</span><span class="portfolio-card__chip portfolio-card__chip--muted">В портфеле</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="delivery-section" aria-labelledby="delivery-heading">
+    <div class="section-wrap delivery-grid">
+      <div class="delivery-title">
+        <div class="eyebrow eyebrow--light"><span class="eyebrow-line"></span> От заявки до заказа</div>
+        <h2 id="delivery-heading">Один маршрут.<br><em>Без потери контекста.</em></h2>
+      </div>
+      <div class="delivery-steps">
+        <article class="delivery-step">
+          <span>01</span><div><h3>Оставляете заявку</h3><p>Передаёте менеджеру компанию, контакт и комментарий через публичную форму.</p></div><b>Онлайн</b>
+        </article>
+        <article class="delivery-step">
+          <span>02</span><div><h3>Получаете доступ</h3><p>Менеджер создаёт учётную запись и настраивает ваши коммерческие условия.</p></div><b>Менеджер</b>
+        </article>
+        <article class="delivery-step">
+          <span>03</span><div><h3>Работаете в кабинете</h3><p>Прайс, корзина, заявка и её актуальный статус собраны в одном месте.</p></div><b>Кабинет</b>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="company" class="company-section section-wrap" aria-labelledby="company-heading">
+    <div class="company-quote">
+      <span class="quote-mark" aria-hidden="true">“</span>
+      <blockquote id="company-heading">В прайсе остаются позиции, условия и следующий шаг. Всё остальное — между вами и менеджером.</blockquote>
+      <div class="quote-author">
+        <span class="avatar">PW</span>
+        <div><b>ООО «Свет в доме»</b><small>оптовый контур закупок</small></div>
+      </div>
+    </div>
+    <div class="company-facts" aria-label="Показатели каталога">
+      <div><strong>4</strong><span>бренда<br>в портфеле импорта</span></div>
+      <div><strong>1</strong><span>серия<br>в открытом каталоге</span></div>
+      <div><strong>29</strong><span>позиций<br>в номенклатуре</span></div>
+      <div><strong>24/7</strong><span>доступ<br>из кабинета</span></div>
+    </div>
+
+    <div class="faq-block" aria-labelledby="faq-heading">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-line"></span> До начала работы</span>
+        <h3 id="faq-heading">Частые вопросы</h3>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open><summary>Как получить доступ в кабинет? <span>＋</span></summary><p>Оставьте заявку на странице — менеджер согласует условия, создаст учётную запись и передаст логин и временный пароль.</p></details>
+        <details class="faq-item"><summary>Нужно ли платить за доступ к кабинету? <span>＋</span></summary><p>Нет. Доступ выдаётся по договору с менеджером и бесплатен для компании клиента.</p></details>
+        <details class="faq-item"><summary>Посмотреть каталог можно без регистрации? <span>＋</span></summary><p>Да. Номенклатура, характеристики и состав склада открыты всем. Цены, корзина и заявки — после входа в кабинет.</p></details>
+        <details class="faq-item"><summary>Как быстро подтверждается заявка? <span>＋</span></summary><p>Заявка сразу попадает менеджеру в кабинет со всеми позициями и комментарием. Статусы меняются в реальном времени.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final-cta section-wrap" aria-labelledby="final-cta-heading">
+    <div class="final-cta__content">
+      <span class="eyebrow"><span class="eyebrow-line"></span> Начните с кабинета</span>
+      <h2 id="final-cta-heading">Покупайте быстрее.<br><em>Считайте точнее.</em></h2>
+      <p>Войдите по договору или оставьте заявку — менеджер подготовит доступ и коммерческие условия.</p>
+      <div class="hero-actions">
+        <a class="button button--primary" href="#">Войти в кабинет <span>→</span></a>
+        <a class="text-link" href="#">Открыть каталог <span>↗</span></a>
+      </div>
+    </div>
+    <div class="final-cta__side">
+      <button type="button" class="final-card">
+        <span>Заявка на доступ</span><b>Обсудить условия</b><small>Для компании и ИП</small><i aria-hidden="true">→</i>
+      </button>
+      <div class="final-stamp" aria-hidden="true">PRICE<br>WEB<br><small>trade portal</small></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

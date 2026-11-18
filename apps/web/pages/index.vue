@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { COMPANY_NAME } from '~/utils/site'
-import { apiPath } from '~/utils/api-path'
+import { PORTFOLIO_BRANDS, mergePortfolioStats } from '~/utils/portfolio'
 
 interface ShowcaseBrand {
   name: string
   slug: string
-  photo?: string
   seriesCount: number
   productsCount: number
 }
 
 const FAQ_ITEMS = [
   {
+    question: 'Нужно ли платить за доступ к кабинету?',
+    answer: 'Нет. Доступ выдаётся по договору с менеджером и бесплатен для компании клиента. Логин и временный пароль приходят на контактный e-mail.',
+  },
+  {
     question: 'Как формируются мои цены?',
-    answer: 'Прайс-лист импортируется в портал, а к нему применяется ваша персональная скидка по договору. Вы видите свою цену у каждого товара после входа — общих цен и «витринных наценок» на портале нет.',
+    answer: 'Прайс-лист импортируется в портал, а к нему применяется ваша персональная скидка по договору. Вы видите свою цену у каждого товара сразу после входа — общих цен и «витринных наценок» на портале нет.',
   },
   {
     question: 'Посмотреть каталог можно без регистрации?',
@@ -23,9 +26,70 @@ const FAQ_ITEMS = [
     question: 'Как быстро подтверждается заявка?',
     answer: 'Заявка сразу попадает менеджеру в кабинет со всеми позициями и комментарием. Вы меняете статусы в реальном времени — без звонков для уточнения деталей.',
   },
+] as const
+
+const CABINET_TILES = [
   {
-    question: 'Что нужно для начала работы?',
-    answer: 'Оставьте заявку на этой странице. Менеджер согласует условия, создаст аккаунт и передаст вам логин и временный пароль.',
+    num: '01',
+    title: 'Персональные цены',
+    text: 'Прайс вашей компании с учётом скидки по договору. Общих и витринных цен в кабинете нет.',
+    meta: 'Договор · скидка · история цены',
+  },
+  {
+    num: '02',
+    title: 'Корзина и заявка',
+    text: 'Собираете позиции в корзину и отправляете заявку одним действием — с комментарием менеджеру.',
+    meta: 'Прайс → корзина → заявка',
+  },
+  {
+    num: '03',
+    title: 'Статусы онлайн',
+    text: 'Менеджер ведёт заявку, статус виден в кабинете. Уточнения — в чате, а не по телефону.',
+    meta: 'Обновление статуса сразу',
+  },
+  {
+    num: '04',
+    title: 'История и документы',
+    text: 'Прошлые заказы, спецификации и закрывающие документы хранятся в кабинете компании.',
+    meta: 'Заказы · спецификации · счета',
+  },
+  {
+    num: '05',
+    title: 'Избранное',
+    text: 'Откладываете номенклатуру и возвращаетесь к ней на следующей закупке без поиска заново.',
+    meta: 'Сохранённые позиции',
+  },
+  {
+    num: '06',
+    title: 'Уведомления',
+    text: 'Сообщения о скидках, поступлении товара и смене статуса приходят в Telegram и в кабинет.',
+    meta: 'Email · Telegram',
+  },
+] as const
+
+/* Пример интерфейса кабинета на первом экране: показываем, как выглядит
+   рабочее место закупщика. Данные условные — это макет, а не реальная заявка. */
+const CABINET_ORDERS = [
+  {
+    id: 'Заявка №24-118',
+    meta: 'KEAZ · Автоматика · 24 позиции',
+    status: 'В работе',
+    statusClass: 'cab-chip--work',
+    sum: '12 400 ₽',
+  },
+  {
+    id: 'Заявка №24-117',
+    meta: 'RostockElectro · Кабель · 8 позиций',
+    status: 'Согласование',
+    statusClass: 'cab-chip--new',
+    sum: '31 180 ₽',
+  },
+  {
+    id: 'Заявка №24-116',
+    meta: 'УралОмегаПласт · Труба ПП · 40 позиций',
+    status: 'Отгружено',
+    statusClass: 'cab-chip--done',
+    sum: '41 900 ₽',
   },
 ] as const
 
@@ -33,7 +97,7 @@ const pageOrigin = useRequestURL().origin
 const pageUrl = `${pageOrigin}/`
 
 useHead({
-  title: 'B2B-портал светотехники и электромонтажа — персональные цены и заявки онлайн',
+  title: 'Кабинет закупщика — персональные цены, заявки и статусы онлайн',
   titleTemplate: '%s',
   link: [{ rel: 'canonical', href: pageUrl }],
   script: [
@@ -68,9 +132,11 @@ useHead({
 })
 
 useSeoMeta({
-  description: 'Каталог KEAZ, SmartWatt и Rostok: корпуса, щиты, стабилизаторы напряжения, реле напряжения. Персональные цены по договору, заявки онлайн, статусы в реальном времени. Работаем с юридическими лицами и ИП.',
-  ogTitle: 'PricePortal — персональные цены и заявки для юридических лиц',
-  ogDescription: 'Каталог светотехники и электромонтажа с открытым составом склада. Цены по вашему договору, заявки и статусы — онлайн.',
+  description:
+    'Кабинет закупщика: персональные цены по договору, номенклатура KEAZ и других импортируемых брендов, заявки и статусы онлайн. Работаем с юридическими лицами и ИП.',
+  ogTitle: 'PricePortal — кабинет закупщика: цены, заявки и статусы',
+  ogDescription:
+    'Персональный прайс по договору, открытая номенклатура и заявки онлайн. Каталог открыт, цены и статусы — в личном кабинете.',
   ogType: 'website',
   ogUrl: pageUrl,
   ogImage: `${pageOrigin}/og-landing.png`,
@@ -82,14 +148,11 @@ useSeoMeta({
 const auth = useAuth()
 const { isAuthenticated, isManager } = storeToRefs(auth)
 const { request } = useApi()
-// Базовый префикс публикации (пусто на обычном стенде, '/price' — публично).
-const apiBase = useRuntimeConfig().public.apiBase
 
 const showContactModal = ref(false)
 const showcaseLoading = ref(true)
 const showcaseFailed = ref(false)
 const showcaseBrands = ref<ShowcaseBrand[]>([])
-const catalogDate = ref('')
 
 const primaryCatalogPath = computed(() => {
   if (isManager.value) return '/manager'
@@ -103,12 +166,22 @@ const accountPath = computed(() => {
   return '/login'
 })
 
-const heroBrands = computed(() => showcaseBrands.value.slice(0, 3))
-const catalogRows = computed(() => showcaseBrands.value.slice(0, 8))
-const wallBrands = computed(() => showcaseBrands.value.slice(0, 6))
+/** Портфель импорта + живые счётчики каталога для тех брендов, что уже загружены. */
+const portfolio = computed(() => {
+  const stats = mergePortfolioStats(PORTFOLIO_BRANDS, showcaseBrands.value)
+  return PORTFOLIO_BRANDS.map((item) => {
+    const counters = stats.get(item.slug)
+    return {
+      ...item,
+      inCatalog: Boolean(counters),
+      seriesCount: counters?.seriesCount ?? 0,
+      productsCount: counters?.productsCount ?? 0,
+    }
+  })
+})
 
 const catalogStats = computed(() => ({
-  brands: showcaseBrands.value.length,
+  brands: portfolio.value.filter((brand) => brand.inCatalog).length,
   series: showcaseBrands.value.reduce((total, brand) => total + brand.seriesCount, 0),
   products: showcaseBrands.value.reduce((total, brand) => total + brand.productsCount, 0),
 }))
@@ -117,40 +190,35 @@ function formatCount(value: number): string {
   return new Intl.NumberFormat('ru-RU').format(value)
 }
 
-function showcasePhotoUrl(key?: string): string | undefined {
-  if (!key) return undefined
-  if (/^https?:\/\//.test(key)) return key
-  // apiPath: <img src> собирается строкой мимо ofetch — при публикации под
-  // префиксом (/price) путь должен быть <base>/api/...
-  return apiPath(`/api/v1/public/photo?key=${encodeURIComponent(key)}`, apiBase)
+// Логотипы лежат в apps/web/public/brands и отдаются статикой Nuxt, поэтому
+// путь собирается с базовым префиксом публикации ('/price' на боевом стенде).
+const appBase = useRuntimeConfig().app.baseURL.replace(/\/+$/, '')
+
+function brandLogoUrl(logo: string): string {
+  return `${appBase}/brands/${logo}`
+}
+
+function brandHost(site?: string): string {
+  if (!site) return ''
+  return site.replace(/^https?:\/\//, '').replace(/\/$/, '')
 }
 
 async function loadShowcase() {
   try {
     const response = await request<{
-      data: { name: string; slug: string; photo?: string; series_count: number; products_count: number }[]
+      data: { name: string; slug: string; series_count: number; products_count: number }[]
     }>('/api/v1/public/brands')
     showcaseBrands.value = response.data.map((brand) => ({
       name: brand.name,
       slug: brand.slug,
-      photo: brand.photo,
       seriesCount: brand.series_count,
       productsCount: brand.products_count,
     }))
-    catalogDate.value = new Intl.DateTimeFormat('ru-RU', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    }).format(new Date())
   } catch {
     showcaseFailed.value = true
   } finally {
     showcaseLoading.value = false
   }
-}
-
-function openSearch() {
-  if (import.meta.client) window.dispatchEvent(new CustomEvent('price:open-search'))
 }
 
 onMounted(() => {
@@ -162,157 +230,131 @@ onMounted(() => {
   <div class="landing-trade">
     <section class="hero section-wrap">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line" /> Светотехника и электромонтаж</div>
-        <h1>Цены, по которым<br><em>закупают.</em></h1>
+        <div class="eyebrow"><span class="eyebrow-line" /> B2B-портал · кабинет компании</div>
+        <h1>Кабинет<br><em>закупщика.</em></h1>
         <p class="hero-lead">
-          Price Web — рабочее место оптового клиента. Один каталог, открытая номенклатура и понятный заказ без десяти писем менеджеру.
+          Персональные цены по договору, номенклатура, заявки и статусы — в одном рабочем месте. Без витринных цен и переписки в почте.
         </p>
         <div class="hero-actions">
-          <NuxtLink :to="primaryCatalogPath" class="button button--primary">Открыть каталог <span>→</span></NuxtLink>
+          <NuxtLink :to="accountPath" class="button button--primary">{{ isAuthenticated ? 'Перейти в кабинет' : 'Войти в кабинет' }} <span>→</span></NuxtLink>
           <a class="text-link" href="#company">Как работаем <span>↓</span></a>
         </div>
         <div class="hero-note">
           <span class="pulse" />
           <template v-if="showcaseLoading">Загружаем актуальный состав каталога</template>
-          <template v-else-if="catalogStats.products">{{ formatCount(catalogStats.products) }} позиций в открытом каталоге</template>
-          <template v-else>Каталог временно недоступен</template>
+          <template v-else-if="catalogStats.products">{{ formatCount(catalogStats.products) }} позиций в открытом каталоге · цены — после входа</template>
+          <template v-else-if="showcaseFailed">Каталог временно недоступен — покажите номенклатуру в разделе «Каталог»</template>
+          <template v-else>Номенклатура открыта, цены — после входа</template>
         </div>
       </div>
 
-      <div class="hero-panel" aria-label="Состояние публичного каталога">
-        <div class="panel-topline">
-          <span>Товарная матрица / {{ catalogDate || 'каталог' }}</span>
-          <span class="panel-status">● PUBLIC</span>
+      <div class="cab-panel" aria-label="Пример интерфейса личного кабинета">
+        <div class="cab-bar">
+          <span class="cab-bar__dot" />
+          <b>Кабинет</b>
+          <span>Ваша компания</span>
+          <span class="cab-bar__right">
+            <span>Договор №44-А</span>
+            <span>Доступ активен</span>
+          </span>
         </div>
-        <div class="panel-heading">
-          <div>
-            <span class="panel-kicker">Открытая номенклатура</span>
-            <strong>Свет, электрика,<br>компоненты</strong>
-          </div>
-          <div class="panel-stamp">PW<br><small>24/7</small></div>
+        <div class="cab-tabs">
+          <span class="cab-tab is-active">Заявки <b>3</b></span>
+          <span class="cab-tab">Прайс по договору</span>
+          <span class="cab-tab">Корзина <b>12</b></span>
+          <span class="cab-tab">Документы</span>
         </div>
-        <div class="panel-chart" aria-hidden="true">
-          <div class="chart-label chart-label--a">{{ formatCount(catalogStats.products) }}</div>
-          <div class="chart-label chart-label--b">{{ formatCount(catalogStats.series) }}</div>
-          <div class="chart-bars">
-            <i v-for="(height, index) in ['38%', '56%', '49%', '74%', '67%', '88%', '82%', '100%', '94%', '100%', '92%', '100%']" :key="index" :style="{ '--h': height }" />
-          </div>
-          <div class="chart-grid" />
-        </div>
-        <div v-if="showcaseLoading" class="panel-products" aria-label="Загрузка каталога" aria-busy="true">
-          <div v-for="index in 3" :key="index" class="mini-product mini-product--loading">
-            <span class="catalog-skeleton" /><span class="catalog-skeleton catalog-skeleton--wide" />
-          </div>
-        </div>
-        <div v-else-if="heroBrands.length" class="panel-products">
-          <div v-for="brand in heroBrands" :key="brand.slug" class="mini-product">
-            <span class="product-swatch">
-              <img v-if="brand.photo" :src="showcasePhotoUrl(brand.photo)" alt="" loading="eager">
-            </span>
-            <div>
-              <b>{{ brand.name }}</b>
-              <small>{{ brand.seriesCount }} серий · {{ formatCount(brand.productsCount) }} поз.</small>
+        <div class="cab-body">
+          <div class="cab-orders">
+            <div v-for="order in CABINET_ORDERS" :key="order.id" class="cab-order">
+              <div>
+                <b>{{ order.id }}</b>
+                <small>{{ order.meta }}</small>
+              </div>
+              <span class="cab-chip" :class="order.statusClass">{{ order.status }}</span>
+              <span class="cab-sum">{{ order.sum }}</span>
             </div>
-            <strong>→</strong>
           </div>
+          <div class="cab-price">Цены <b>по вашему договору</b></div>
         </div>
-        <p v-else class="panel-empty">Каталог временно недоступен.</p>
-        <div class="panel-footer"><span>Публичный API v1</span><span>↗ {{ catalogStats.brands }} брендов</span></div>
+        <div class="cab-foot"><span>Пример интерфейса · данные условные</span><span>↗ 24/7</span></div>
       </div>
     </section>
 
-    <section class="signal-bar" aria-label="Возможности портала">
-      <div class="signal-item"><span class="signal-icon">01</span><b>Открытый каталог</b><small>Бренды и состав видны до входа</small></div>
-      <div class="signal-item"><span class="signal-icon">02</span><b>Персональные цены</b><small>По договору клиента</small></div>
+    <section class="signal-bar" aria-label="Возможности кабинета">
+      <div class="signal-item"><span class="signal-icon">01</span><b>Личный кабинет</b><small>Прайс, заявки и статусы вместе</small></div>
+      <div class="signal-item"><span class="signal-icon">02</span><b>Персональные цены</b><small>По договору, без витрины</small></div>
       <div class="signal-item"><span class="signal-icon">03</span><b>Заявка онлайн</b><small>Без ручного переноса</small></div>
-      <div class="signal-item"><span class="signal-icon">04</span><b>Статусы в кабинете</b><small>Контроль текущей заявки</small></div>
+      <div class="signal-item"><span class="signal-icon">04</span><b>Статусы в реальном времени</b><small>Контроль текущей заявки</small></div>
     </section>
 
-    <section class="catalog-section section-wrap" aria-labelledby="catalog-heading">
+    <section class="inside-section section-wrap" aria-labelledby="inside-heading">
       <div class="section-heading">
         <div>
-          <div class="eyebrow"><span class="eyebrow-line" /> Каталог без лишних шагов</div>
-          <h2 id="catalog-heading">Всё, что нужно<br><em>для закупки.</em></h2>
+          <div class="eyebrow"><span class="eyebrow-line" /> Внутри кабинета</div>
+          <h2 id="inside-heading">Всё, что нужно<br><em>для закупки.</em></h2>
         </div>
         <div class="section-aside">
-          <p>Откройте бренд, затем серию и изучите номенклатуру для следующей закупки.</p>
-          <NuxtLink to="/brands" class="text-link">Смотреть все бренды <span>→</span></NuxtLink>
+          <p>После входа вы работаете не с сайтом, а со своим рабочим столом закупщика: цены, корзина, заявки и документы.</p>
         </div>
       </div>
 
-      <div class="catalog-toolbar">
-        <div class="category-tabs" aria-label="Раздел каталога">
-          <span class="category-tab is-active">Все бренды <b>{{ formatCount(catalogStats.brands) }}</b></span>
+      <div class="inside-grid">
+        <article v-for="tile in CABINET_TILES" :key="tile.num" class="inside-tile">
+          <span>{{ tile.num }}</span>
+          <h3>{{ tile.title }}</h3>
+          <p>{{ tile.text }}</p>
+          <small>{{ tile.meta }}</small>
+        </article>
+      </div>
+    </section>
+
+    <section class="portfolio-section section-wrap" aria-labelledby="portfolio-heading">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line" /> Портфель импорта</div>
+          <h2 id="portfolio-heading">Бренды, которые<br><em>мы импортируем.</em></h2>
         </div>
-        <button type="button" class="catalog-search" aria-label="Открыть поиск по порталу" @click="openSearch">
-          <span>⌕</span><span>Поиск по каталогу</span>
-        </button>
+        <div class="section-aside">
+          <p>Номенклатура каждого бренда открыта для просмотра. Цены появляются в кабинете после согласования договора.</p>
+          <NuxtLink to="/brands" class="text-link">Открыть каталог <span>↗</span></NuxtLink>
+        </div>
       </div>
 
-      <div class="product-table">
-        <div class="product-row product-row--head"><span>Бренд</span><span>Код / серии</span><span>Позиции</span><span>Доступ</span><span /></div>
-        <template v-if="showcaseLoading">
-          <div v-for="index in 4" :key="index" class="product-row product-row--loading" aria-label="Загрузка каталога" aria-busy="true">
-            <span class="catalog-skeleton" /><span class="catalog-skeleton catalog-skeleton--wide" /><span class="catalog-skeleton" /><span class="catalog-skeleton" /><span />
+      <div class="portfolio-grid">
+        <article v-for="brand in portfolio" :key="brand.slug" class="portfolio-card">
+          <div class="portfolio-card__mark">
+            <img v-if="brand.logo" :src="brandLogoUrl(brand.logo)" :alt="brand.name" loading="lazy">
+            <template v-else>{{ brand.mark }}</template>
           </div>
-        </template>
-        <template v-else>
-          <NuxtLink
-            v-for="brand in catalogRows"
-            :key="brand.slug"
-            :to="`/brands/${encodeURIComponent(brand.slug)}`"
-            class="product-row product-row--link"
-            :aria-label="`Открыть бренд ${brand.name}`"
-          >
-            <div class="product-name">
-              <span class="product-swatch product-swatch--large">
-                <img v-if="brand.photo" :src="showcasePhotoUrl(brand.photo)" alt="" loading="lazy">
-              </span>
-              <div><b>{{ brand.name }}</b><small>Открыть номенклатуру</small></div>
-            </div>
-            <div class="product-id"><b>{{ brand.slug }}</b><small>{{ brand.seriesCount }} серий</small></div>
-            <div class="product-price"><b>{{ formatCount(brand.productsCount) }}</b><small>позиций</small></div>
-            <div class="stock stock--in"><i /> Публично</div>
-            <span class="add-button" aria-hidden="true">→</span>
-          </NuxtLink>
-        </template>
-      </div>
-
-      <p v-if="!showcaseLoading && !catalogRows.length" class="catalog-message">
-        {{ showcaseFailed ? 'Каталог временно недоступен.' : 'В каталоге пока нет брендов.' }}
-      </p>
-
-      <div class="catalog-bottom">
-        <span>Показано {{ catalogRows.length }} из {{ formatCount(catalogStats.brands) }} брендов</span>
-        <NuxtLink to="/brands" class="button button--outline">Открыть полный каталог <span>↗</span></NuxtLink>
+          <h3>{{ brand.name }}</h3>
+          <p>{{ brand.about }}</p>
+          <div class="portfolio-card__meta">
+            <span v-if="brand.inCatalog">{{ brand.seriesCount }} серий · {{ formatCount(brand.productsCount) }} поз.</span>
+            <span v-else>Импорт</span>
+            <span class="portfolio-card__chip" :class="{ 'portfolio-card__chip--muted': !brand.inCatalog }">
+              {{ brand.inCatalog ? 'В каталоге' : 'В портфеле' }}
+            </span>
+          </div>
+          <div class="portfolio-card__links">
+            <NuxtLink
+              v-if="brand.inCatalog"
+              :to="`/brands/${encodeURIComponent(brand.slug)}`"
+              class="portfolio-card__link"
+            >Номенклатура <span>→</span></NuxtLink>
+            <a
+              v-if="brand.site"
+              :href="brand.site"
+              class="portfolio-card__link portfolio-card__link--site"
+              target="_blank"
+              rel="noopener noreferrer"
+            >{{ brandHost(brand.site) }} <span>↗</span></a>
+          </div>
+        </article>
       </div>
     </section>
 
-    <LandingTestimonials />
-
-    <section id="brands" class="brands-section section-wrap" aria-labelledby="brands-heading">
-      <div class="brand-wall">
-        <div class="brand-wall__intro">
-          <span class="eyebrow"><span class="eyebrow-line" /> Реальные бренды</span>
-          <h2 id="brands-heading">Каталог, который<br><em>можно проверить.</em></h2>
-        </div>
-        <div v-if="showcaseLoading" class="brand-list" aria-label="Загрузка брендов" aria-busy="true">
-          <div v-for="index in 6" :key="index" class="brand-list__loading"><span class="catalog-skeleton catalog-skeleton--wide" /></div>
-        </div>
-        <div v-else-if="wallBrands.length" class="brand-list">
-          <template v-for="brand in wallBrands" :key="brand.slug">
-            <NuxtLink :to="`/brands/${encodeURIComponent(brand.slug)}`" class="brand-list__item">
-              <img v-if="brand.photo" :src="showcasePhotoUrl(brand.photo)" :alt="brand.name" loading="lazy">
-              <span v-else>{{ brand.name }}</span>
-              <small>{{ brand.seriesCount }} серий · {{ formatCount(brand.productsCount) }} поз.</small>
-            </NuxtLink>
-          </template>
-        </div>
-        <p v-else class="catalog-message">Каталог временно недоступен.</p>
-      </div>
-    </section>
-
-    <section id="delivery" class="delivery-section" aria-labelledby="delivery-heading">
+    <section class="delivery-section" aria-labelledby="delivery-heading">
       <div class="section-wrap delivery-grid">
         <div class="delivery-title">
           <div class="eyebrow eyebrow--light"><span class="eyebrow-line" /> От заявки до заказа</div>
@@ -323,10 +365,10 @@ onMounted(() => {
             <span>01</span><div><h3>Оставляете заявку</h3><p>Передаёте менеджеру компанию, контакт и комментарий через публичную форму.</p></div><b>Онлайн</b>
           </article>
           <article class="delivery-step">
-            <span>02</span><div><h3>Получаете доступ</h3><p>Менеджер создаёт учётную запись и настраивает коммерческие условия.</p></div><b>Менеджер</b>
+            <span>02</span><div><h3>Получаете доступ</h3><p>Менеджер создаёт учётную запись и настраивает ваши коммерческие условия.</p></div><b>Менеджер</b>
           </article>
           <article class="delivery-step">
-            <span>03</span><div><h3>Работаете с заказом</h3><p>Каталог, корзина, заявка и её актуальный статус собраны в кабинете.</p></div><b>Кабинет</b>
+            <span>03</span><div><h3>Работаете в кабинете</h3><p>Прайс, корзина, заявка и её актуальный статус собраны в одном месте.</p></div><b>Кабинет</b>
           </article>
         </div>
       </div>
@@ -342,8 +384,8 @@ onMounted(() => {
         </div>
       </div>
       <div class="company-facts" aria-label="Показатели каталога">
-        <div><strong>{{ formatCount(catalogStats.brands) }}</strong><span>брендов<br>в публичном каталоге</span></div>
-        <div><strong>{{ formatCount(catalogStats.series) }}</strong><span>серий<br>для выбора</span></div>
+        <div><strong>{{ portfolio.length }}</strong><span>брендов<br>в портфеле импорта</span></div>
+        <div><strong>{{ formatCount(catalogStats.series) }}</strong><span>серий<br>в открытом каталоге</span></div>
         <div><strong>{{ formatCount(catalogStats.products) }}</strong><span>позиций<br>в номенклатуре</span></div>
         <div><strong>24/7</strong><span>доступ<br>из кабинета</span></div>
       </div>
@@ -364,12 +406,12 @@ onMounted(() => {
 
     <section id="lead" class="final-cta section-wrap" aria-labelledby="final-cta-heading">
       <div class="final-cta__content">
-        <span class="eyebrow"><span class="eyebrow-line" /> Начните с каталога</span>
+        <span class="eyebrow"><span class="eyebrow-line" /> Начните с кабинета</span>
         <h2 id="final-cta-heading">Покупайте быстрее.<br><em>Считайте точнее.</em></h2>
-        <p>Откройте номенклатуру без регистрации или оставьте заявку менеджеру на персональные условия.</p>
+        <p>Войдите по договору или оставьте заявку — менеджер подготовит доступ и коммерческие условия.</p>
         <div class="hero-actions">
           <NuxtLink :to="accountPath" class="button button--primary">{{ isAuthenticated ? 'Перейти в кабинет' : 'Войти в кабинет' }} <span>→</span></NuxtLink>
-          <NuxtLink to="/brands" class="text-link">Открыть каталог <span>↗</span></NuxtLink>
+          <NuxtLink :to="primaryCatalogPath" class="text-link">Открыть каталог <span>↗</span></NuxtLink>
         </div>
       </div>
       <div class="final-cta__side">
