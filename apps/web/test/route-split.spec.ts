@@ -19,9 +19,8 @@ describe('route split: / is always the public landing', () => {
     expect(index).toContain('application/ld+json')
     expect(index).toContain("'@type': 'FAQPage'")
     expect(index).toContain("rel: 'canonical'")
-    expect(index).toContain('id="lead"') // лид-форма на месте
-    expect(index).toContain('id="catalog-heading"')
-    expect(index).toContain('<LandingTestimonials')
+    expect(index).toContain('id="lead"') // финальный CTA с заявкой на доступ
+    expect(index).toContain('id="portfolio-heading"') // портфель импорта
     expect(index).toContain('<ManagerContactModal')
   })
 

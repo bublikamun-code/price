@@ -8,7 +8,7 @@
 
 import { resolve } from 'node:path'
 import { expect, type Page } from '@playwright/test'
-import { goto } from './nav'
+import { goto, waitForHydration } from './nav'
 
 /** E2E_* имеют приоритет над SEED_* — так удобнее гонять против своего стенда. */
 export const MANAGER_EMAIL = (
@@ -47,6 +47,9 @@ const SUBMIT = 'Продолжить'
  */
 export async function loginThroughUi(page: Page): Promise<void> {
   await goto(page, '/login')
+  // Без гидрации клик по кнопке даёт нативный GET-сабмит формы
+  // (переход на /login?), а не вызов API — вход не происходит.
+  await waitForHydration(page)
   await page.getByLabel(/^Email/).fill(MANAGER_EMAIL)
   await page.getByLabel(/^Пароль/).fill(MANAGER_PASSWORD)
   await page.getByRole('button', { name: SUBMIT }).click()

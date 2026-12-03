@@ -483,6 +483,9 @@ async def upsert_product(
     update_override: bool = False,
     stock_qty: int | None = None,
     update_stock_qty: bool = False,
+    update_attributes: bool = True,
+    update_brand: bool = True,
+    update_series: bool = True,
 ) -> tuple[Product, bool]:
     """Создать или обновить товар по ``sku`` (среди не удалённых).
 
@@ -492,16 +495,33 @@ async def upsert_product(
     ``override_price`` (§8, §16 п.3): обновляется только когда
     ``update_override=True`` (т.е. CSV дал ``discount_price``). Иначе ранее
     заданное менеджером значение сохраняется — импорт не разрушает ручные скидки.
+
+    ``attributes`` (§5, §16 п.47): обновляется только когда
+    ``update_attributes=True``. Прайс-CSV колонки характеристик не содержит
+    (§7.1) — характеристики наполняются выгрузкой поставщика или вручную.
+    Раньше ``product.attributes = attributes or {}`` затирал их при каждом
+    импорте прайса: товар, попавший в CSV, терял заполненные характеристики.
+    Флаг отделён от значения, потому что «характеристик нет» (None) и
+    «характеристики стёрты» (пустой dict) — разные намерения.
+
+    ``brand_id``/``series_id`` — то же правило для привязки товара: обновляются
+    только когда ``update_brand``/``update_series`` раны True. CSV без колонок
+    ``brand``/``series`` (§7.1) не должен уводить существующий товар в бренд
+    «Прочее» и отвязывать от серии (§16 п.47). Для нового товара значения
+    применяются в любом случае — создавать его не с чем.
     """
     product = await db.scalar(
         select(Product).where(Product.sku == sku, Product.deleted_at.is_(None))
     )
     if product is not None:
         product.name = name
-        product.brand_id = brand_id
-        product.series_id = series_id
+        if update_brand:
+            product.brand_id = brand_id
+        if update_series:
+            product.series_id = series_id
         product.base_price = base_price
-        product.attributes = attributes or {}
+        if update_attributes:
+            product.attributes = attributes or {}
         product.stock_status = stock_status
         product.price_list_version_id = price_list_version_id
         if update_override:

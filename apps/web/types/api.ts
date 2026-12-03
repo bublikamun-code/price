@@ -744,6 +744,13 @@ export interface PublicBrand {
   id: string
   name: string
   slug: string
+  // Представительское фото бренда (ключ photos-product/… или photos-series/…;
+  // отдаётся через /api/v1/public/photo?key=), null — показываем заглушку.
+  photo?: string | null
+  // Миниатюра 400×400 того же кадра (ключ *_thumb.webp) — для плиток.
+  photo_thumb?: string | null
+  series_count?: number
+  products_count?: number
 }
 
 // Серия внутри GET /api/v1/public/brands/{slug}; photo_thumb — S3-ключ миниатюры
@@ -764,6 +771,10 @@ export interface PublicBrandDetail extends PublicBrand {
 export interface PublicSeriesProduct {
   sku: string
   name: string
+  // Личное фото товара (ключ photos-product/…; §16 п.29), null — заглушка.
+  photo?: string | null
+  // Миниатюра 400×400 того же кадра — карточки грузят её (втрое легче large).
+  photo_thumb?: string | null
 }
 
 // ---------- Новостная лента (GET /api/v1/news) ----------

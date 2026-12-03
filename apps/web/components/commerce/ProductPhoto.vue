@@ -9,6 +9,11 @@ import type { CatalogMediaResource } from '~/domain/api/v2/catalog.schema'
 // можно отдавать с иммутабельным кэшем. Сорванная загрузка — удалённый ключ
 // или недоступный бакет — не должна оставлять дыру, поэтому при ошибке
 // показываем иконку, а не битую картинку.
+//
+// Префикс публикации добавляется здесь: `<img src>` уходит в браузер
+// напрямую, мимо ofetch, и `baseURL` к нему не применяется — при публикации
+// под `/price` (§16 п.46) фото уходило в корень домена и не отображалось
+// (404) у всех товаров кабинета. См. `useMediaPath` и §16 п.47.
 const props = withDefaults(
   defineProps<{
     media?: CatalogMediaResource | null
@@ -20,6 +25,7 @@ const props = withDefaults(
   { media: null, fit: 'cover', eager: false },
 )
 
+const { mediaUrl } = useMediaPath()
 const failed = ref(false)
 // Новый товар в том же списке переиспользует компонент: сброс ошибки по смене
 // id, иначе иконка залипла бы на всём следующем кадре.
@@ -29,7 +35,7 @@ watch(
     failed.value = false
   },
 )
-const src = computed(() => (failed.value ? null : props.media?.url ?? null))
+const src = computed(() => (failed.value ? null : mediaUrl(props.media?.url)))
 </script>
 
 <template>

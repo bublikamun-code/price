@@ -17,6 +17,8 @@ class PublicBrandOut(BaseModel):
     slug: str
     # витрина лендинга: представительское фото + счётчики (§16 п.29)
     photo: str | None = None
+    # миниатюра 400×400 того же кадра (ключ *_thumb.webp) — карточки плиток
+    photo_thumb: str | None = None
     series_count: int = 0
     products_count: int = 0
 
@@ -40,6 +42,9 @@ class PublicSeriesProductOut(BaseModel):
     name: str
     # личное фото товара (ключ photos-product/…) — витрина лендинга (2026-09-08)
     photo: str | None = None
+    # миниатюра 400×400 того же кадра (2026-11-18): карточки грузят её вместо
+    # large 1200×1200 — втрое меньше байт на карточку
+    photo_thumb: str | None = None
 
 
 class PublicBrandListEnvelope(BaseModel):

@@ -10,7 +10,7 @@ import pytest
 
 from sqlalchemy import select
 
-from app.models.catalog import Product
+from app.models.catalog import Product, ProductPhoto
 from app.models.enums import StockStatus
 from app.models.system import Notification
 from app.services.storage import ObjectNotFound, StorageError
@@ -50,7 +50,9 @@ async def test_list_brands_no_auth(api_client, session_factory):
     assert [b["slug"] for b in body["data"]] == ["acme", "beta", "gamma"]
     item = body["data"][0]
     # Витрина лендинга (§16 п.29): фото + счётчики серий/товаров
-    assert set(item) == {"id", "name", "slug", "photo", "series_count", "products_count"}
+    assert set(item) == {
+        "id", "name", "slug", "photo", "photo_thumb", "series_count", "products_count",
+    }
     assert item["name"] == "acme"
 
 
@@ -115,14 +117,71 @@ async def test_series_products_visibility_and_pagination(api_client, session_fac
     # Поля без цен/остатков (публичная витрина)
     r = await api_client.get(url, params={"per_page": 200})
     assert r.status_code == 200
-    # photo — личное фото товара (ключ photos-product/…), добавлено 2026-09-08
-    assert all(set(p) == {"sku", "name", "photo"} for p in r.json()["data"])
+    # photo — личное фото товара (ключ photos-product/…), добавлено 2026-09-08;
+    # photo_thumb — миниатюра того же кадра (2026-11-18)
+    assert all(
+        set(p) == {"sku", "name", "photo", "photo_thumb"} for p in r.json()["data"]
+    )
     assert len(r.json()["data"]) == 3
 
     # Кап per_page как в каталоге
     assert (await api_client.get(url, params={"per_page": 201})).status_code == 422
     # Неизвестная серия / не-UUID slug → 404
     assert (await api_client.get("/api/v1/public/series/nope/products")).status_code == 404
+
+
+async def _add_photo(session_factory, product: Product, *, key: str, sort_order: int = 0) -> None:
+    """Привязать фото к товару (ключ galleries photos-product/…)."""
+    async with session_factory() as s:
+        s.add(ProductPhoto(product_id=product.id, photo_key=key, sort_order=sort_order))
+        await s.commit()
+
+
+async def test_series_products_expose_thumb_key(api_client, session_factory):
+    """Витрина отдаёт миниатюру рядом с large-фото (2026-11-18).
+
+    Миниатюра выводится по конвенции загрузчика (§16 п.17): ``<large>_thumb.webp`` —
+    карточки грузят её (400×400) вместо large 1200×1200, втрое меньше байт.
+    """
+    sf = session_factory
+    brand = await create_brand(sf, name="acme", slug="acme")
+    series = await create_series(sf, brand=brand, name="alpha")
+    product = await create_product(sf, sku="A1", name="lamp", brand=brand, series=series)
+    await _add_photo(
+        sf, product, key="photos-product/11111111-1111-1111-1111-111111111111/deadbeef.webp"
+    )
+
+    r = await api_client.get(f"/api/v1/public/series/{series.id}/products")
+    assert r.status_code == 200, r.text
+    item = r.json()["data"][0]
+    assert item["photo"] == (
+        "photos-product/11111111-1111-1111-1111-111111111111/deadbeef.webp"
+    )
+    assert item["photo_thumb"] == (
+        "photos-product/11111111-1111-1111-1111-111111111111/deadbeef_thumb.webp"
+    )
+
+
+async def test_brand_thumb_key_follows_product_photo(api_client, session_factory):
+    """У бренда представительское фото — личное фото товара, миниатюра выводится
+    из него же (плитки брендов грузят thumb)."""
+    sf = session_factory
+    brand = await create_brand(sf, name="acme", slug="acme")
+    series = await create_series(sf, brand=brand, name="alpha")
+    product = await create_product(sf, sku="A1", name="lamp", brand=brand, series=series)
+    await _add_photo(
+        sf, product, key="photos-product/22222222-2222-2222-2222-222222222222/cafebabe.webp"
+    )
+
+    r = await api_client.get("/api/v1/public/brands")
+    assert r.status_code == 200, r.text
+    item = r.json()["data"][0]
+    assert item["photo"] == (
+        "photos-product/22222222-2222-2222-2222-222222222222/cafebabe.webp"
+    )
+    assert item["photo_thumb"] == (
+        "photos-product/22222222-2222-2222-2222-222222222222/cafebabe_thumb.webp"
+    )
 
 
 # ------------------------------------------------------------------ photo

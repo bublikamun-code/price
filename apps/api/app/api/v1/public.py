@@ -25,7 +25,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.limiter import PUBLIC_RATE_LIMIT, limiter
+from app.core.limiter import PHOTO_RATE_LIMIT, PUBLIC_RATE_LIMIT, limiter
 from app.db.session import get_db
 from app.repositories.catalog import PHOTO_KEY_PREFIX
 from app.repositories.notifications import create_notification
@@ -132,17 +132,18 @@ async def list_series_products(
 
 
 @router.get("/photo")
-@limiter.limit(PUBLIC_RATE_LIMIT)
+@limiter.limit(PHOTO_RATE_LIMIT)
 async def get_photo(
     request: Request,
-    key: str = Query(description="S3-ключ фото серии (photos-series/…)"),
+    key: str = Query(description="S3-ключ фото (photos-series/… или photos-product/…)"),
 ) -> Response:
-    """Фото серии из бакета ``photos-series`` — без аутентификации (витрина).
+    """Фото витрины из бакета ``photos-series`` — без аутентификации.
 
     Ключ только из whitelist (см. docstring модуля). Объект не найден /
-    хранилище недоступно → 404/502 как в files.py. Лимит — как у остальной
-    витрины: эндпоинт неаутентифицированный и тянет байты из S3 на каждый
-    запрос, без лимита его можно было бы использовать как источник egress.
+    хранилище недоступно → 404/502 как в files.py. Лимит отдельный и более
+    щедрый, чем у JSON-эндпоинтов витрины (PHOTO_RATE_LIMIT, §11/§16 п.29):
+    фото иммутабельны и кэшируются браузером, но страница бренда грузит их
+    десятками за визит — на общем лимите 60/мин картинки отдавались 429.
     """
     valid_key = _validate_public_photo_key(key)
     try:

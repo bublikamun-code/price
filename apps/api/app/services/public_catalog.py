@@ -38,6 +38,17 @@ def _series_out(s: Series) -> PublicSeriesOut:
     return PublicSeriesOut(id=s.id, name=s.name, slug=str(s.id), photo_thumb=thumb)
 
 
+def _thumb_of(photo_key: str | None) -> str | None:
+    """Миниатюра 400×400 по конвенции загрузчика (§16 п.17).
+
+    Тот же помощник, что и для серий: ``photos-product/<uuid>/<8hex>.webp``
+    → ``photos-product/<uuid>/<8hex>_thumb.webp``. Миниатюры кладутся в бакет
+    вместе с large (services/manager_catalog.py), поэтому ключ выводится, а не
+    ищется в базе.
+    """
+    return media.thumb_key_for(photo_key) if photo_key else None
+
+
 class PublicCatalogService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
@@ -52,6 +63,7 @@ class PublicCatalogService:
                 name=b.name,
                 slug=b.slug,
                 photo=stats["photo"],
+                photo_thumb=_thumb_of(stats["photo"]),
                 series_count=stats["series_count"],
                 products_count=stats["products_count"],
             )
@@ -71,6 +83,7 @@ class PublicCatalogService:
             name=brand.name,
             slug=brand.slug,
             photo=stats["photo"],
+            photo_thumb=_thumb_of(stats["photo"]),
             series_count=stats["series_count"],
             products_count=stats["products_count"],
             series=[_series_out(s) for s in series],
@@ -94,7 +107,12 @@ class PublicCatalogService:
             offset=(page - 1) * per_page,
         )
         items = [
-            PublicSeriesProductOut(sku=p.sku, name=p.name, photo=photo_key)
+            PublicSeriesProductOut(
+                sku=p.sku,
+                name=p.name,
+                photo=photo_key,
+                photo_thumb=_thumb_of(photo_key),
+            )
             for p, photo_key in rows
         ]
         return items, total

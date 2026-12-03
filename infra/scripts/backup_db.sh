@@ -93,7 +93,10 @@ env_value() { # $1 — ключ .env; пустая строка, если нет
     | sed -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/' -e "s/^'\(.*\)'\$/\1/"
 }
 
-compose() { docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"; }
+# Проект compose задаётся явно: имя проекта по умолчанию выводится из каталога
+# с compose-файлом (infra), а стенд развёрнут как «price-portal» — без -p
+# команда exec/psql идёт в несуществующий проект и падает.
+compose() { docker compose -p "$COMPOSE_PROJECT" -f "$COMPOSE_FILE" --env-file "$ENV_FILE" "$@"; }
 
 human_size() { # 1536 -> 1.5K
   local b="${1:-0}"

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { appPath, goto } from './support/nav'
+import { appPath, goto, waitForHydration } from './support/nav'
 import {
   MANAGER_EMAIL,
   MANAGER_STATE,
@@ -34,6 +34,9 @@ test.beforeEach(() => {
 test.describe('вход', () => {
   test('@smoke неверный пароль не пускает в кабинет', async ({ page }) => {
     await goto(page, '/login')
+    // Клик по «Продолжить» до гидрации ушёл бы в нативный submit формы —
+    // серверный ответ не показался бы (см. waitForHydration в support/nav).
+    await waitForHydration(page)
 
     await page.getByLabel(/^Email/).fill(MANAGER_EMAIL)
     await page.getByLabel(/^Пароль/).fill(WRONG_PASSWORD)

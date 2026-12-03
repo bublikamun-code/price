@@ -73,3 +73,21 @@ export async function goto(page: Page, path: string): Promise<void> {
   // от корня origin и базовый префикс (`/price`) при этом теряется.
   await page.goto(appPath(path), { waitUntil: 'domcontentloaded' })
 }
+
+/**
+ * Дождаться гидрации Nuxt-приложения.
+ *
+ * `goto` возвращается на `domcontentloaded`, когда DOM отрисован, но клиентский
+ * JS ещё мог не смонтировать Vue. Клик по кнопке формы в этот момент уходит
+ * в никуда: `@submit.prevent` ещё не подвешен, и браузер делает нативный
+ * GET-сабмит (в логине — переход на `/login?`), вместо вызова API.
+ *
+ * Признак готовности — контейнер Nuxt с смонтированным Vue-приложением.
+ */
+export async function waitForHydration(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => Boolean((document.querySelector('#__nuxt') as { __vue_app__?: unknown } | null)?.__vue_app__),
+    undefined,
+    { timeout: 20_000 },
+  )
+}

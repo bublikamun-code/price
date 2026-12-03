@@ -23,6 +23,7 @@ const requestStrip = read('components/layout/CurrentRequestStrip.vue')
 const landing = read('pages/index.vue')
 const css = read('assets/css/main.css')
 const landingCss = read('assets/css/landing.css')
+const landingCabinetCss = read('assets/css/landing-cabinet.css')
 
 describe('Trade presentation contract', () => {
   it('marks the production structural cutover in SSR output', () => {
@@ -57,25 +58,21 @@ describe('Trade presentation contract', () => {
   it('reconstructs the public concept 05 Trade sections', () => {
     expect(landing).toContain('<div class="landing-trade">')
     expect(landing).toContain('<section class="hero section-wrap">')
-    expect(landing).toContain('class="hero-panel"')
+    expect(landing).toContain('class="cab-panel"')
     expect(landing).toContain('<section class="signal-bar"')
-    expect(landing).toContain('class="product-table"')
-    expect(landing).toContain('id="brands" class="brands-section section-wrap"')
-    expect(landing).toContain('id="delivery" class="delivery-section"')
+    expect(landing).toContain('class="inside-section section-wrap"')
+    expect(landing).toContain('class="portfolio-section section-wrap"')
+    expect(landing).toContain('class="delivery-section"')
     expect(landing).toContain('id="company" class="company-section section-wrap"')
     expect(landing).toContain('id="lead"')
-    expect(landing).toContain('<LandingTestimonials')
     expect(landing).toContain('<ManagerContactModal')
   })
 
   it('uses fetched public brand data for every catalog surface', () => {
     expect(landing).toContain("request<{")
     expect(landing).toContain("'/api/v1/public/brands'")
-    expect(landing).toContain('const heroBrands = computed')
-    expect(landing).toContain('const catalogRows = computed')
-    expect(landing).toContain('const wallBrands = computed')
+    expect(landing).toContain('const portfolio = computed')
     expect(landing).toContain('const catalogStats = computed')
-    expect(landing).toContain('{{ formatCount(catalogStats.brands) }}')
     expect(landing).toContain('{{ formatCount(catalogStats.series) }}')
     expect(landing).toContain('{{ formatCount(catalogStats.products) }}')
     expect(landing).not.toContain('/api/v1/public/series/')
@@ -97,8 +94,6 @@ describe('Trade presentation contract', () => {
     expect(landingCss).toContain('--landing-ink: #1b2a24;')
     expect(landingCss).toContain('--landing-accent: #c65c3b;')
     expect(landingCss).toContain('content: "DIRECT TRADE / 24"')
-    expect(landingCss).toContain('box-shadow: 12px 12px 0 var(--landing-accent)')
-    expect(landingCss).toContain('min-height: 506px;')
     expect(landingCss).toContain('grid-template-columns: 1fr 1.06fr;')
     expect(landingCss).toContain('grid-template-columns: repeat(4, 1fr);')
     expect(landingCss).toContain('@media (max-width: 1000px)')
@@ -109,6 +104,20 @@ describe('Trade presentation contract', () => {
     expect(css).not.toContain('--color-landing-service:')
     expect(css).toContain('--color-service: 27 42 36;')
     expect(css).toContain('--color-service-2: 36 56 47;')
+  })
+
+  it('keeps the cabinet mock and portfolio grid styled in the Trade language', () => {
+    // Мокап личного кабинета в hero — «тень» terracotta и сетка заказов.
+    expect(landingCabinetCss).toContain('.landing-trade .cab-panel {')
+    expect(landingCabinetCss).toContain('box-shadow: 12px 12px 0 var(--landing-accent)')
+    expect(landingCabinetCss).toContain('.landing-trade .cab-order {')
+    expect(landingCabinetCss).toContain('.landing-trade .cab-chip {')
+    // Портфель импорта — сетка брендовых карточек.
+    expect(landingCabinetCss).toContain('.landing-trade .portfolio-grid {')
+    expect(landingCabinetCss).toContain('grid-template-columns: repeat(4, 1fr);')
+    expect(landingCabinetCss).toContain('.landing-trade .portfolio-card {')
+    expect(landingCabinetCss).toContain('@media (max-width: 1000px)')
+    expect(landingCabinetCss).toContain('@media (max-width: 600px)')
   })
 
   it('defines record primitives without decorative radii or effects', () => {

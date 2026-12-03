@@ -314,6 +314,17 @@ async def _process(db, version: PriceListVersion) -> tuple[int, int, int]:
                             stock_qty=nr.stock_qty,
                             # Колонки остатка нет в CSV → не трогаем ранее заведённый остаток.
                             update_stock_qty="stock_qty" in col_map,
+                            # Характеристик в CSV нет (§7.1) → импорт прайса их не
+                            # затирает: они наполняются выгрузкой поставщика или
+                            # вручную (§16 п.47).
+                            update_attributes=False,
+                            # Бренд и серия — привязка товара к каталогу. Прайс-CSV
+                            # может не содержать этих колонок, и тогда файл о них
+                            # ничего не знает: уводить существующий товар в бренд
+                            # «Прочее» и отвязывать от серии нельзя (§16 п.47).
+                            # Колонка есть → значение из файла (в т.ч. пустое).
+                            update_brand="brand" in col_map,
+                            update_series="series" in col_map,
                         )
                         await add_price_history(
                             db,

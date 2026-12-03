@@ -58,6 +58,7 @@ export default defineNuxtConfig({
     '~/assets/css/main.css',
     '~/assets/css/landing.css',
     '~/assets/css/landing-cabinet.css',
+    '~/assets/css/public-brand.css',
   ],
 
   // pathPrefix: false — UI-примитивы из components/ui/select/ доступны как

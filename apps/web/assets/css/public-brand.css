@@ -1,0 +1,862 @@
+/*
+ * Публичная витрина брендов (/brands, /brands/[slug]) — стиль Trade.
+ *
+ * Тот же визуальный язык, что у главной (landing.css + landing-cabinet.css):
+ * тёплый светлый canvas, тёмно-зелёные служебные поверхности, terracotta-акцент,
+ * Manrope для интерфейса и IBM Plex Mono для артикулов и счётчиков.
+ *
+ * Неймспейс `.brand-trade` — намеренно отдельный от `.landing-trade`:
+ * главная и витрина брендов не делят разметку, но делят палитру, поэтому
+ * токены объявлены здесь теми же значениями, а не наследуются из landing.css
+ * (иначе витрина сломалась бы при правке главной).
+ */
+.brand-trade {
+  --brand-bg: #f5f2eb;
+  --brand-surface: #fffdf8;
+  --brand-surface-2: #e6e9df;
+  --brand-ink: #1b2a24;
+  --brand-muted: #65736b;
+  --brand-line: #c8d0c7;
+  --brand-accent: #c65c3b;
+  --brand-accent-ink: #fffdf8;
+  --brand-dark: #1b2a24;
+  --brand-dark-muted: #afbbb1;
+  --brand-display: "Manrope", Arial, sans-serif;
+  --brand-body: "Manrope", Arial, sans-serif;
+  --brand-mono: "IBM Plex Mono", monospace;
+  min-width: 0;
+  background: var(--brand-bg);
+  color: var(--brand-ink);
+  font-family: var(--brand-body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.brand-trade,
+.brand-trade * {
+  box-sizing: border-box;
+}
+
+.brand-trade h1,
+.brand-trade h2,
+.brand-trade h3,
+.brand-trade p,
+.brand-trade ul,
+.brand-trade ol,
+.brand-trade figure {
+  margin: 0;
+}
+
+.brand-trade ul,
+.brand-trade ol {
+  padding: 0;
+  list-style: none;
+}
+
+.brand-trade a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-trade button,
+.brand-trade input {
+  font: inherit;
+}
+
+.brand-trade button {
+  cursor: pointer;
+}
+
+.brand-trade :focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 3px;
+}
+
+.brand-trade .brand-wrap {
+  width: min(1280px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+/* ---------------------------------------------------------------- служебное */
+
+.brand-trade .brand-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--brand-accent);
+  font: 500 10px/1.2 var(--brand-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.brand-trade .brand-eyebrow-line {
+  width: 24px;
+  height: 2px;
+  display: inline-block;
+  flex: 0 0 auto;
+  background: var(--brand-accent);
+}
+
+.brand-trade .brand-btn {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--brand-ink);
+  background: transparent;
+  color: var(--brand-ink);
+  font-size: 12px;
+  font-weight: 800;
+  transition: transform .18s, background .18s, color .18s;
+}
+
+.brand-trade .brand-btn:hover {
+  transform: translateY(-2px);
+}
+
+.brand-trade .brand-btn--primary {
+  background: var(--brand-ink);
+  color: var(--brand-accent);
+}
+
+.brand-trade .brand-btn--primary:hover {
+  background: var(--brand-accent);
+  color: var(--brand-ink);
+}
+
+.brand-trade .brand-btn--ghost {
+  border-color: rgb(255 255 255 / 32%);
+  color: #edf3eb;
+}
+
+.brand-trade .brand-btn--ghost:hover {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.brand-trade .brand-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid currentColor;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.brand-trade .brand-link:hover {
+  color: var(--brand-accent);
+}
+
+/* ------------------------------------------------------------- хлебные крошки */
+
+.brand-trade .brand-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 26px;
+  color: var(--brand-muted);
+  font: 400 10px/1.4 var(--brand-mono);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.brand-trade .brand-crumbs a:hover {
+  color: var(--brand-accent);
+}
+
+.brand-trade .brand-crumbs span[aria-hidden] {
+  color: var(--brand-line);
+}
+
+/* -------------------------------------------------------------------- hero */
+
+.brand-trade .brand-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: 64px;
+  align-items: center;
+  padding-block: 46px 62px;
+}
+
+.brand-trade .brand-hero h1 {
+  margin: 22px 0 20px;
+  font-family: var(--brand-display);
+  font-size: clamp(46px, 6vw, 84px);
+  font-weight: 800;
+  line-height: .92;
+  letter-spacing: -.06em;
+}
+
+.brand-trade .brand-hero h1 em {
+  color: var(--brand-accent);
+  font-style: normal;
+}
+
+.brand-trade .brand-lead {
+  max-width: 520px;
+  color: var(--brand-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.brand-trade .brand-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.brand-trade .brand-hero-figure {
+  position: relative;
+  background: var(--brand-dark);
+  box-shadow: 12px 12px 0 var(--brand-accent);
+}
+
+.brand-trade .brand-hero-figure img {
+  width: 100%;
+  height: 100%;
+  max-height: 420px;
+  display: block;
+  object-fit: contain;
+  padding: 26px;
+  background: var(--brand-dark);
+}
+
+.brand-trade .brand-hero-figure--empty {
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  color: var(--brand-dark-muted);
+  font: 500 12px/1.4 var(--brand-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Коллаж фото брендов в hero: 2×2, фото на тёмной подложке. */
+.brand-trade .brand-collage {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.brand-trade .brand-collage__cell {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--brand-dark);
+}
+
+.brand-trade .brand-collage__cell img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  padding: 16px;
+}
+
+.brand-trade .brand-collage__cell span {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  background: rgb(27 42 36 / 82%);
+  color: #edf3eb;
+  font: 500 9px/1 var(--brand-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- счётчики */
+
+.brand-trade .brand-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--brand-line);
+  border-bottom: 1px solid var(--brand-line);
+}
+
+.brand-trade .brand-stat {
+  padding: 22px 20px 24px;
+  border-right: 1px solid var(--brand-line);
+}
+
+.brand-trade .brand-stat:last-child {
+  border-right: 0;
+}
+
+.brand-trade .brand-stat b {
+  display: block;
+  font-family: var(--brand-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.brand-trade .brand-stat span {
+  display: block;
+  margin-top: 8px;
+  color: var(--brand-muted);
+  font: 400 10px/1.4 var(--brand-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ поиск */
+
+.brand-trade .brand-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1px solid var(--brand-line);
+  background: var(--brand-surface);
+}
+
+.brand-trade .brand-search input {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--brand-ink);
+  font-size: 14px;
+}
+
+.brand-trade .brand-search input::placeholder {
+  color: var(--brand-muted);
+}
+
+.brand-trade .brand-search input:focus {
+  outline: none;
+}
+
+.brand-trade .brand-search:focus-within {
+  border-color: var(--brand-accent);
+}
+
+.brand-trade .brand-search-clear {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--brand-line);
+  background: transparent;
+  color: var(--brand-muted);
+  font: 500 10px/1 var(--brand-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.brand-trade .brand-search-clear:hover {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+/* --------------------------------------------------------------- бренды */
+
+.brand-trade .brand-section {
+  padding-block: 72px 76px;
+}
+
+.brand-trade .brand-section--tight {
+  padding-block: 44px 46px;
+}
+
+.brand-trade .brand-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 26px;
+  margin-bottom: 34px;
+}
+
+.brand-trade .brand-section-head h2 {
+  margin-top: 18px;
+  font-family: var(--brand-display);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.brand-trade .brand-section-head h2 em {
+  color: var(--brand-accent);
+  font-style: normal;
+}
+
+.brand-trade .brand-section-aside {
+  max-width: 420px;
+  color: var(--brand-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.brand-trade .brand-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.brand-trade .brand-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--brand-line);
+  background: var(--brand-surface);
+  transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+
+.brand-trade .brand-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brand-accent);
+  box-shadow: 8px 8px 0 var(--brand-accent);
+}
+
+.brand-trade .brand-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--brand-line);
+  background: var(--brand-surface-2);
+}
+
+.brand-trade .brand-card__media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  padding: 18px;
+  /* Белый фон снимка растворяется в светлой подложке (см. brand-good__media). */
+  mix-blend-mode: multiply;
+}
+
+.brand-trade .brand-card__media--empty {
+  color: var(--brand-muted);
+  font: 700 34px/1 var(--brand-display);
+  letter-spacing: -.04em;
+}
+
+.brand-trade .brand-card__mark {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 9px;
+  background: var(--brand-ink);
+  color: var(--brand-accent);
+  font: 600 9px/1 var(--brand-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.brand-trade .brand-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 20px 22px;
+}
+
+.brand-trade .brand-card__title {
+  font-family: var(--brand-display);
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+
+.brand-trade .brand-card__text {
+  flex: 1 1 auto;
+  color: var(--brand-muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.brand-trade .brand-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.brand-trade .brand-chip {
+  padding: 5px 9px;
+  border: 1px solid var(--brand-line);
+  color: var(--brand-muted);
+  font: 500 9px/1 var(--brand-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.brand-trade .brand-chip--accent {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.brand-trade .brand-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--brand-line);
+  color: var(--brand-muted);
+  font: 500 10px/1.3 var(--brand-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.brand-trade .brand-card__foot b {
+  color: var(--brand-accent);
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------- навигация по сериям */
+
+.brand-trade .brand-series-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+
+.brand-trade .brand-series-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--brand-line);
+  background: var(--brand-surface);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.brand-trade .brand-series-nav a:hover {
+  border-color: var(--brand-accent);
+  color: var(--brand-accent);
+}
+
+.brand-trade .brand-series-nav span {
+  color: var(--brand-muted);
+  font: 400 10px/1 var(--brand-mono);
+}
+
+/* ------------------------------------------------------------------ серии */
+
+.brand-trade .brand-series {
+  scroll-margin-top: 24px;
+  margin-bottom: 54px;
+}
+
+.brand-trade .brand-series__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--brand-line);
+}
+
+.brand-trade .brand-series__media {
+  width: 74px;
+  height: 74px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--brand-line);
+  background: var(--brand-surface-2);
+}
+
+.brand-trade .brand-series__media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  padding: 6px;
+  /* Белый фон снимка растворяется в светлой подложке (см. brand-good__media). */
+  mix-blend-mode: multiply;
+}
+
+.brand-trade .brand-series__media--empty {
+  color: var(--brand-muted);
+  font: 700 22px/1 var(--brand-display);
+}
+
+.brand-trade .brand-series__title {
+  font-family: var(--brand-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+}
+
+.brand-trade .brand-series__meta {
+  margin-top: 4px;
+  color: var(--brand-muted);
+  font: 400 10px/1.4 var(--brand-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ товары */
+
+.brand-trade .brand-goods {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.brand-trade .brand-good {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--brand-line);
+  background: var(--brand-surface);
+  transition: border-color .18s, transform .18s;
+}
+
+.brand-trade .brand-good:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand-accent);
+}
+
+.brand-trade .brand-good__media {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--brand-line);
+  background: var(--brand-surface-2);
+}
+
+.brand-trade .brand-good__media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  padding: 12px;
+  /* Снимки поставщика сделаны на белом фоне: без этого белый квадрат
+     перекрывал подложку и карточка выглядела плоской. multiply убирает
+     белый фон снимка — товар «стоит» прямо на подложке. Работает только
+     на светлой подложке, поэтому для тёмного hero-фото не применяется. */
+  mix-blend-mode: multiply;
+}
+
+.brand-trade .brand-good__media--empty {
+  color: var(--brand-muted);
+  font: 500 10px/1.4 var(--brand-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 12px;
+}
+
+.brand-trade .brand-good__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px 14px 15px;
+}
+
+.brand-trade .brand-good__sku {
+  color: var(--brand-accent);
+  font: 500 10px/1.3 var(--brand-mono);
+  letter-spacing: .04em;
+}
+
+.brand-trade .brand-good__name {
+  flex: 1 1 auto;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.brand-trade .brand-good__note {
+  margin-top: 2px;
+  padding-top: 9px;
+  border-top: 1px solid var(--brand-line);
+  color: var(--brand-muted);
+  font: 400 9px/1.3 var(--brand-mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.brand-trade .brand-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--brand-line);
+  color: var(--brand-muted);
+  font: 400 10px/1.4 var(--brand-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* -------------------------------------------------------------------- CTA */
+
+.brand-trade .brand-cta {
+  background: var(--brand-dark);
+  color: #edf3eb;
+}
+
+.brand-trade .brand-cta__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding-block: 52px 54px;
+}
+
+.brand-trade .brand-cta h2 {
+  font-family: var(--brand-display);
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.brand-trade .brand-cta p {
+  max-width: 520px;
+  margin-top: 14px;
+  color: var(--brand-dark-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.brand-trade .brand-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-trade .brand-note {
+  max-width: 760px;
+  margin-top: 26px;
+  color: var(--brand-muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.brand-trade .brand-note b {
+  color: var(--brand-ink);
+}
+
+.brand-trade .brand-empty {
+  padding: 56px 24px;
+  border: 1px dashed var(--brand-line);
+  text-align: center;
+  color: var(--brand-muted);
+}
+
+.brand-trade .brand-empty b {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--brand-ink);
+  font-family: var(--brand-display);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+/* -------------------------------------------------------------- адаптив */
+
+@media (max-width: 1100px) {
+  .brand-trade .brand-goods {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .brand-trade .brand-hero {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .brand-trade .brand-hero-figure img {
+    max-height: 320px;
+  }
+
+  .brand-trade .brand-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brand-trade .brand-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brand-trade .brand-stat:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .brand-trade .brand-stat:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--brand-line);
+  }
+}
+
+@media (max-width: 700px) {
+  .brand-trade .brand-wrap {
+    width: min(1280px, calc(100% - 32px));
+  }
+
+  .brand-trade .brand-goods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .brand-trade .brand-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-trade .brand-section {
+    padding-block: 52px 54px;
+  }
+
+  .brand-trade .brand-hero {
+    padding-block: 32px 44px;
+  }
+
+  .brand-trade .brand-cta__inner {
+    padding-block: 40px 42px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-trade .brand-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-trade .brand-stat {
+    border-right: 0;
+    border-bottom: 1px solid var(--brand-line);
+  }
+
+  .brand-trade .brand-stat:last-child {
+    border-bottom: 0;
+  }
+
+  /* Товары остаются в две колонки: одна колонка растягивает карточку
+     на всю ширину телефона и уводит номенклатуру за экран. */
+  .brand-trade .brand-good__media img {
+    padding: 8px;
+  }
+
+  .brand-trade .brand-good__body {
+    padding: 10px 11px 12px;
+  }
+
+  .brand-trade .brand-good__name {
+    font-size: 11.5px;
+  }
+}
